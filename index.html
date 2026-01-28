@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SGPA Calculator - Semester 1</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body{
+      background:#eef3ff;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+    }
+
+    .card{
+      width:520px;
+      background:#fff;
+      padding:35px;
+      border-radius:18px;
+      box-shadow:0px 8px 25px rgba(0,0,0,0.15);
+    }
+
+    h1{
+      text-align:center;
+      color:#1c4fd7;
+      font-size:26px;
+      margin-bottom:5px;
+    }
+
+    h2{
+      text-align:center;
+      font-size:18px;
+      color:#555;
+      margin-bottom:25px;
+    }
+
+    /* Toggle Switch */
+    .toggle-box{
+      display:flex;
+      justify-content:center;
+      margin-bottom:25px;
+    }
+
+    .toggle{
+      display:flex;
+      background:#f2f2f2;
+      border-radius:30px;
+      overflow:hidden;
+      border:1px solid #ddd;
+    }
+
+    .toggle button{
+      padding:10px 25px;
+      border:none;
+      cursor:pointer;
+      font-size:15px;
+      font-weight:bold;
+      background:transparent;
+      color:#333;
+      transition:0.3s;
+    }
+
+    .toggle button.active{
+      background:#1c4fd7;
+      color:white;
+    }
+
+    /* Inputs */
+    .subject{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:10px 0;
+      border-bottom:1px solid #eee;
+    }
+
+    .subject label{
+      font-size:15px;
+      font-weight:bold;
+      color:#222;
+    }
+
+    .subject input{
+      width:170px;
+      padding:8px;
+      border:1px solid #ccc;
+      border-radius:8px;
+      outline:none;
+      font-size:14px;
+    }
+
+    .subject input:focus{
+      border-color:#1c4fd7;
+    }
+
+    /* Button */
+    .calc-btn{
+      width:100%;
+      padding:14px;
+      margin-top:25px;
+      background:#1c4fd7;
+      color:white;
+      border:none;
+      border-radius:10px;
+      font-size:18px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .calc-btn:hover{
+      background:#143bb0;
+    }
+
+    /* Result */
+    .result{
+      margin-top:25px;
+      text-align:center;
+      font-size:22px;
+      font-weight:bold;
+      color:green;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h1>GPA & Marks-based SGPA Calculator</h1>
+    <h2>1st Semester</h2>
+
+    <!-- Toggle -->
+    <div class="toggle-box">
+      <div class="toggle">
+        <button id="gpBtn" onclick="setMode('gp')">GP Mode</button>
+        <button id="marksBtn" class="active" onclick="setMode('marks')">Marks</button>
+      </div>
+    </div>
+
+    <p style="text-align:center; margin-bottom:15px; color:#444;">
+      Enter your values (Marks out of 100 OR GP out of 10)
+    </p>
+
+    <!-- Subjects -->
+    <div id="subjects"></div>
+
+    <!-- Calculate -->
+    <button class="calc-btn" onclick="calculateSGPA()">Calculate SGPA</button>
+
+    <!-- Result -->
+    <div class="result" id="output">Your SGPA: 0.00</div>
+  </div>
+
+<script>
+  let mode = "marks";
+
+  // Subject List with Credits
+  const subjects = [
+    { name: "Physics / Chemistry", credit: 3 },
+    { name: "Emerging Trend - I", credit: 2 },
+    { name: "Mathematics - I", credit: 4 },
+    { name: "TEM / TE", credit: 4 },
+    { name: "Physics Lab / Chemistry Lab", credit: 1 },
+    { name: "TEM Lab / TE Lab", credit: 1 },
+    { name: "SS", credit: 2 },
+    { name: "PPS", credit: 3 },
+    { name: "DT - I / DT - II", credit: 1 }
+  ];
+
+  // Render Inputs
+  const subjectDiv = document.getElementById("subjects");
+
+  subjects.forEach((sub, index) => {
+    subjectDiv.innerHTML += `
+      <div class="subject">
+        <label>${sub.name} (${sub.credit}) :</label>
+        <input type="number" id="s${index}" placeholder="Enter Marks">
+      </div>
+    `;
+  });
+
+  // Toggle Mode Function
+  function setMode(selected) {
+    mode = selected;
+
+    document.getElementById("gpBtn").classList.remove("active");
+    document.getElementById("marksBtn").classList.remove("active");
+
+    if (mode === "gp") {
+      document.getElementById("gpBtn").classList.add("active");
+    } else {
+      document.getElementById("marksBtn").classList.add("active");
+    }
+
+    // Change Placeholder
+    subjects.forEach((sub, index) => {
+      document.getElementById("s" + index).value = "";
+      document.getElementById("s" + index).placeholder =
+        mode === "marks" ? "Enter Marks" : "Enter GP";
+    });
+
+    document.getElementById("output").innerText = "Your SGPA: 0.00";
+  }
+
+  // Marks → GP Conversion Rule
+  function marksToGP(marks) {
+
+  if (marks >= 90) return 10;
+  else if (marks >= 80) return 9;
+  else if (marks >= 70) return 8;
+  else if (marks >= 60) return 7;
+  else if (marks >= 50) return 6;
+  else if (marks >= 45) return 5;
+  else if (marks >= 40) return 4;
+  else return 0;
+
+}
+
+  // SGPA Calculate
+  function calculateSGPA() {
+    let totalCreditPoints = 0;
+    let totalCredits = 22;
+
+    for (let i = 0; i < subjects.length; i++) {
+      let value = parseFloat(document.getElementById("s" + i).value);
+
+      if (isNaN(value)) {
+        alert("Please fill all subjects!");
+        return;
+      }
+
+      let gp = 0;
+
+      if (mode === "marks") {
+        gp = marksToGP(value);
+      } else {
+        gp = value;
+      }
+
+      totalCreditPoints += gp * subjects[i].credit;
+    }
+
+    let sgpa = totalCreditPoints / totalCredits;
+
+    document.getElementById("output").innerText =
+      "Your SGPA: " + sgpa.toFixed(2);
+  }
+</script>
+
+</body>
+</html>
